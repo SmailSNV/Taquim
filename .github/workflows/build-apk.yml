@@ -19,9 +19,13 @@ jobs:
           java-version: 17
       - name: Prepare web files
         run: |
+          ls -la
           mkdir -p www ~/.android
-          cp index.html manifest.json sw.js icon-192.png icon-512.png www/
-          cp debug.keystore ~/.android/debug.keystore
+          for f in index.html manifest.json sw.js icon-192.png icon-512.png; do if [ -f "$f" ]; then cp "$f" www/; else echo "missing $f"; fi; done
+          if [ ! -f www/index.html ]; then echo "index.html not found in repo root"; exit 1; fi
+          if [ -f debug.keystore ]; then cp debug.keystore ~/.android/debug.keystore; fi
+          if [ ! -f package.json ]; then echo '{"name":"ce-app","version":"1.0.0","private":true,"dependencies":{"@capacitor/android":"^6.1.0","@capacitor/cli":"^6.1.0","@capacitor/core":"^6.1.0"}}' > package.json; fi
+          if [ ! -f capacitor.config.json ]; then echo '{"appId":"dz.ce.assessment","appName":"CE","webDir":"www","server":{"androidScheme":"https"}}' > capacitor.config.json; fi
       - run: npm install
       - run: npx cap add android
       - run: npx cap sync android
@@ -35,5 +39,5 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ github.run_number }}
-          name: التقويم المستمر v${{ github.run_number }}
+          name: Continuous Assessment v${{ github.run_number }}
           files: ce-assessment.apk
