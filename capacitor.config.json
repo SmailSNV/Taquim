@@ -1,0 +1,6 @@
+{
+  "appId": "dz.ce.assessment",
+  "appName": "التقويم المستمر",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}
